@@ -8,9 +8,9 @@ RUN apk add --no-cache gettext
 # Créer le répertoire declarative avec les bonnes permissions
 RUN mkdir -p /usr/local/kong/declarative && chown -R kong:kong /usr/local/kong/declarative
 
-# Copier les fichiers (contexte = répertoire du Dockerfile)
-COPY kong.yml /home/kong/kong.yml.template
-COPY docker-entrypoint.sh /home/kong/docker-entrypoint.sh
+# Copier les fichiers (contexte = racine du repo car CC_DOCKERFILE=docker/kong/Dockerfile)
+COPY docker/kong/kong.yml /home/kong/kong.yml.template
+COPY docker/kong/docker-entrypoint.sh /home/kong/docker-entrypoint.sh
 
 # Permissions pour l'utilisateur kong
 RUN chown kong:kong /home/kong/kong.yml.template /home/kong/docker-entrypoint.sh && \
