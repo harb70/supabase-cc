@@ -1,0 +1,154 @@
+variable "organisation" {
+  description = "Clever Cloud organisation ID"
+  type        = string
+}
+
+variable "environment" {
+  description = "Environment name (production, staging, development)"
+  type        = string
+  default     = "production"
+}
+
+variable "region" {
+  description = "Clever Cloud region"
+  type        = string
+  default     = "par"
+}
+
+variable "postgres_password" {
+  description = "PostgreSQL password. If not provided, will be auto-generated"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "jwt_secret" {
+  description = "JWT secret (40+ characters). If not provided, will be auto-generated"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "anon_key" {
+  description = "Supabase anonymous JWT key (generate with scripts/generate-secrets.sh)"
+  type        = string
+  sensitive   = true
+}
+
+variable "service_role_key" {
+  description = "Supabase service role JWT key (generate with scripts/generate-secrets.sh)"
+  type        = string
+  sensitive   = true
+}
+
+variable "site_url" {
+  description = "Frontend application URL"
+  type        = string
+}
+
+variable "api_external_url" {
+  description = "Public Supabase API URL (Kong endpoint)"
+  type        = string
+}
+
+variable "smtp_host" {
+  description = "SMTP server hostname"
+  type        = string
+  default     = ""
+}
+
+variable "smtp_port" {
+  description = "SMTP server port"
+  type        = number
+  default     = 587
+}
+
+variable "smtp_user" {
+  description = "SMTP username"
+  type        = string
+  default     = ""
+}
+
+variable "smtp_pass" {
+  description = "SMTP password"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "disable_signup" {
+  description = "Disable new user signups"
+  type        = bool
+  default     = false
+}
+
+variable "mailer_autoconfirm" {
+  description = "Auto-confirm email addresses (skip verification)"
+  type        = bool
+  default     = false
+}
+
+variable "enable_storage" {
+  description = "Enable Supabase Storage API"
+  type        = bool
+  default     = true
+}
+
+variable "enable_studio" {
+  description = "Enable Supabase Studio Dashboard"
+  type        = bool
+  default     = false
+}
+
+variable "file_size_limit" {
+  description = "Maximum file upload size in bytes"
+  type        = number
+  default     = 52428800 # 50MB
+}
+
+variable "cellar_plan" {
+  description = "Cellar (S3) plan"
+  type        = string
+  default     = "cellar-s"
+}
+
+variable "flavors" {
+  description = "Instance flavors for each service"
+  type = object({
+    postgresql = string
+    kong       = string
+    gotrue     = string
+    postgrest  = string
+    realtime   = string
+    supavisor  = string
+    storage    = string
+  })
+  default = {
+    postgresql = "M"
+    kong       = "XS"
+    gotrue     = "XS"
+    postgrest  = "XS"
+    realtime   = "S"
+    supavisor  = "XS"
+    storage    = "XS"
+  }
+}
+
+variable "docker_registry" {
+  description = "Docker registry URL for custom images"
+  type        = string
+  default     = ""
+}
+
+variable "docker_registry_user" {
+  description = "Docker registry username"
+  type        = string
+  default     = ""
+}
+
+variable "docker_registry_password" {
+  description = "Docker registry password"
+  type        = string
+  sensitive   = true
+  default     = ""
+}

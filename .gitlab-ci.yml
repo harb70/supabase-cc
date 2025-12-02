@@ -1,0 +1,101 @@
+stages:
+  - validate
+  - build
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+
+validate:tofu:
+  stage: validate
+  image: ghcr.io/opentofu/opentofu:latest
+  script:
+    - tofu init -backend=false
+    - tofu validate
+    - tofu fmt -check -recursive
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+build:docker:postgresql:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-postgres ./docker/postgresql
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/postgresql/**/*
+
+build:docker:kong:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-kong ./docker/kong
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/kong/**/*
+
+build:docker:gotrue:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-gotrue ./docker/gotrue
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/gotrue/**/*
+
+build:docker:postgrest:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-postgrest ./docker/postgrest
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/postgrest/**/*
+
+build:docker:realtime:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-realtime ./docker/realtime
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/realtime/**/*
+
+build:docker:supavisor:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-supavisor ./docker/supavisor
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/supavisor/**/*
+
+build:docker:storage:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t supabase-storage ./docker/storage
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - docker/storage/**/*

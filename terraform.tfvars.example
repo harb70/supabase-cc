@@ -1,0 +1,63 @@
+# Supabase on Clever Cloud - Configuration Example
+# Copy this file to terraform.tfvars and fill in your values
+
+# Required: Clever Cloud Organisation ID
+organisation = "org_xxxxxxxx"
+
+# Environment name (production, staging, development)
+environment = "production"
+
+# Clever Cloud region (par = Paris, mtl = Montreal, etc.)
+region = "par"
+
+# Required: Your frontend application URL
+site_url = "https://myapp.example.com"
+
+# Required: Public Supabase API URL (Kong endpoint)
+# This will be the URL where your Supabase API is accessible
+api_external_url = "https://api.myapp.example.com"
+
+# JWT Keys - Generate with: ./scripts/generate-secrets.sh
+# IMPORTANT: Keep these values secure!
+anon_key         = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+service_role_key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+# Optional: Will be auto-generated if not provided
+# jwt_secret        = "your-64-char-secret..."
+# postgres_password = "your-32-char-password..."
+
+# SMTP Configuration (optional - required for email auth)
+# smtp_host = "smtp.example.com"
+# smtp_port = 587
+# smtp_user = "noreply@example.com"
+# smtp_pass = "smtp-password"
+
+# Auth settings
+disable_signup     = false
+mailer_autoconfirm = false
+
+# Feature flags
+enable_storage = true
+enable_studio  = false
+
+# Storage settings
+file_size_limit = 52428800  # 50MB
+
+# Cellar (S3) plan
+cellar_plan = "cellar-s"
+
+# Instance flavors (sizing)
+flavors = {
+  postgresql = "M"   # 2GB RAM - required for database
+  kong       = "XS"  # 512MB - API gateway
+  gotrue     = "XS"  # 512MB - Auth service
+  postgrest  = "XS"  # 512MB - REST API
+  realtime   = "S"   # 1GB - WebSocket server (Elixir needs more RAM)
+  supavisor  = "XS"  # 512MB - Connection pooler
+  storage    = "XS"  # 512MB - File storage API
+}
+
+# Docker registry (optional - for private images)
+# docker_registry          = "registry.example.com"
+# docker_registry_user     = "username"
+# docker_registry_password = "password"

@@ -1,0 +1,238 @@
+# Supabase Self-Hosted on Clever Cloud
+
+Infrastructure-as-Code pour déployer Supabase self-hosted sur Clever Cloud avec OpenTofu.
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    CLEVER CLOUD INFRASTRUCTURE                   │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐       │
+│  │    KONG      │    │   GOTRUE     │    │  POSTGREST   │       │
+│  │ API Gateway  │───▶│    Auth      │    │   REST API   │       │
+│  │   (Docker)   │    │   (Docker)   │    │   (Docker)   │       │
+│  └──────────────┘    └──────────────┘    └──────────────┘       │
+│         │                   │                    │               │
+│         ▼                   ▼                    ▼               │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐       │
+│  │   REALTIME   │    │  SUPAVISOR   │    │   STORAGE    │       │
+│  │  WebSocket   │    │   Pooler     │    │  File API    │       │
+│  │   (Docker)   │    │   (Docker)   │    │   (Docker)   │       │
+│  └──────────────┘    └──────────────┘    └──────────────┘       │
+│         │                   │                    │               │
+│         └───────────────────┴────────────────────┘               │
+│                             │                                    │
+│                             ▼                                    │
+│                 ┌──────────────────────┐                        │
+│                 │     POSTGRESQL       │                        │
+│                 │  supabase/postgres   │                        │
+│                 │      (Docker)        │                        │
+│                 └──────────────────────┘                        │
+│                                                                  │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │                    CELLAR (S3)                            │   │
+│  │                 Object Storage                            │   │
+│  └──────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## Prérequis
+
+- [OpenTofu](https://opentofu.org/) >= 1.6.0
+- [Clever Cloud CLI](https://www.clever-cloud.com/doc/clever-tools/getting_started/)
+- Compte Clever Cloud avec credentials OAuth1
+- Git repository pour héberger les Dockerfiles
+
+## Quick Start
+
+### 1. Configurer les credentials Clever Cloud
+
+```bash
+# Via variables d'environnement
+export CLEVERCLOUD_TOKEN="votre-token"
+export CLEVERCLOUD_SECRET="votre-secret"
+
+# Ou via clever-tools
+clever login
+```
+
+### 2. Générer les secrets
+
+```bash
+./scripts/generate-secrets.sh > secrets.txt
+```
+
+### 3. Créer le fichier de configuration
+
+```bash
+cp terraform.tfvars.example terraform.tfvars
+# Éditer terraform.tfvars avec vos valeurs
+```
+
+### 4. Déployer
+
+```bash
+tofu init
+tofu plan
+tofu apply
+```
+
+### 5. Vérifier le déploiement
+
+```bash
+./scripts/smoke-test.sh $(tofu output -raw supabase_url) $(tofu output -raw supabase_anon_key)
+```
+
+## Configuration
+
+### Variables Requises
+
+| Variable | Description |
+|----------|-------------|
+| `organisation` | ID organisation Clever Cloud |
+| `site_url` | URL de votre application frontend |
+| `api_external_url` | URL publique de l'API Supabase |
+| `anon_key` | Clé JWT anonyme (générer avec script) |
+| `service_role_key` | Clé JWT service role (générer avec script) |
+
+### Variables Optionnelles
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `environment` | `production` | Nom de l'environnement |
+| `region` | `par` | Région Clever Cloud |
+| `enable_storage` | `true` | Activer Storage API |
+| `enable_studio` | `false` | Activer Studio Dashboard |
+| `disable_signup` | `false` | Désactiver les inscriptions |
+
+### Configuration SMTP
+
+Pour activer l'authentification par email :
+
+```hcl
+smtp_host = "smtp.example.com"
+smtp_port = 587
+smtp_user = "noreply@example.com"
+smtp_pass = "password"
+```
+
+### Sizing des Instances
+
+```hcl
+flavors = {
+  postgresql = "M"   # 2GB RAM minimum recommandé
+  kong       = "XS"  # 512MB
+  gotrue     = "XS"  # 512MB
+  postgrest  = "XS"  # 512MB
+  realtime   = "S"   # 1GB (Elixir/BEAM)
+  supavisor  = "XS"  # 512MB
+  storage    = "XS"  # 512MB
+}
+```
+
+## Structure des Fichiers
+
+```
+infrastructure/
+├── main.tf                 # Configuration principale
+├── variables.tf            # Variables d'entrée
+├── outputs.tf              # Outputs
+├── secrets.tf              # Génération secrets
+├── terraform.tfvars.example
+├── modules/
+│   ├── config/             # Cellar S3
+│   ├── postgresql/         # Base de données
+│   ├── kong/               # API Gateway
+│   ├── gotrue/             # Auth
+│   ├── postgrest/          # REST API
+│   ├── realtime/           # WebSocket
+│   ├── supavisor/          # Connection pooler
+│   └── storage/            # File storage
+├── docker/                 # Dockerfiles personnalisés
+│   ├── postgresql/
+│   ├── kong/
+│   ├── gotrue/
+│   ├── postgrest/
+│   ├── realtime/
+│   ├── supavisor/
+│   └── storage/
+└── scripts/
+    ├── generate-secrets.sh # Génération des secrets JWT
+    ├── init-db.sql         # Initialisation DB
+    └── smoke-test.sh       # Tests de validation
+```
+
+## Dockerfiles
+
+Les Dockerfiles doivent être hébergés dans un repository Git accessible par Clever Cloud.
+
+### Option 1 : Repository dédié
+
+Créer un repository contenant le dossier `docker/` et configurer chaque module avec l'URL du repository.
+
+### Option 2 : Registry Docker privé
+
+```hcl
+docker_registry          = "registry.example.com"
+docker_registry_user     = "username"
+docker_registry_password = "password"
+```
+
+## Coût Estimé
+
+| Service | Flavor | Coût/mois |
+|---------|--------|-----------|
+| PostgreSQL | M | ~15€ |
+| Kong | XS | ~7€ |
+| GoTrue | XS | ~7€ |
+| PostgREST | XS | ~7€ |
+| Realtime | S | ~14€ |
+| Supavisor | XS | ~7€ |
+| Storage | XS | ~7€ |
+| Cellar | S | ~5€ |
+| **Total** | | **~70€/mois** |
+
+## Maintenance
+
+### Mise à jour des images
+
+1. Mettre à jour les versions dans les Dockerfiles
+2. Push vers le repository Git
+3. Redéployer via Clever Cloud console ou CLI
+
+### Backup PostgreSQL
+
+Utiliser `pg_dump` via connexion SSH ou configurer des backups automatiques via Clever Cloud.
+
+### Monitoring
+
+- Logs disponibles dans Clever Cloud console
+- Métriques via Clever Cloud dashboard
+- Healthchecks configurés sur chaque service
+
+## Troubleshooting
+
+### Service ne démarre pas
+
+1. Vérifier les logs : `clever logs --app <app-id>`
+2. Vérifier les variables d'environnement
+3. Vérifier la connexion à PostgreSQL
+
+### Erreurs de connexion inter-services
+
+1. Vérifier que les services sont dans le même Network Group
+2. Vérifier les URLs internes dans les variables d'environnement
+
+### Realtime ne fonctionne pas
+
+1. Vérifier que le slot de réplication existe
+2. Vérifier les logs pour les erreurs WAL
+
+## Ressources
+
+- [Supabase Self-Hosting Docs](https://supabase.com/docs/guides/self-hosting)
+- [Clever Cloud Documentation](https://www.clever-cloud.com/developers/doc/)
+- [OpenTofu Documentation](https://opentofu.org/docs/)
+- [Clever Cloud Terraform Provider](https://registry.terraform.io/providers/CleverCloud/clevercloud/latest)

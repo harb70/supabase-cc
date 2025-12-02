@@ -1,0 +1,162 @@
+_format_version: "2.1"
+_transform: true
+
+services:
+  - name: auth-v1
+    url: ${GOTRUE_URL}
+    routes:
+      - name: auth-v1-route
+        strip_path: true
+        paths:
+          - /auth/v1
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Accept-Version
+            - Authorization
+            - Content-Length
+            - Content-MD5
+            - Content-Type
+            - Date
+            - X-Auth-Token
+            - apikey
+          exposed_headers:
+            - X-Supabase-Api-Version
+          max_age: 3600
+          credentials: true
+
+  - name: rest-v1
+    url: ${POSTGREST_URL}
+    routes:
+      - name: rest-v1-route
+        strip_path: true
+        paths:
+          - /rest/v1
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Accept-Version
+            - Authorization
+            - Content-Length
+            - Content-MD5
+            - Content-Type
+            - Date
+            - X-Auth-Token
+            - apikey
+            - Prefer
+            - Range
+          exposed_headers:
+            - Content-Range
+            - X-Supabase-Api-Version
+          max_age: 3600
+          credentials: true
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          key_in_query: true
+          key_in_header: true
+          hide_credentials: false
+
+  - name: realtime-v1
+    url: ${REALTIME_URL}
+    routes:
+      - name: realtime-v1-route
+        strip_path: true
+        paths:
+          - /realtime/v1
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Auth-Token
+            - apikey
+          max_age: 3600
+          credentials: true
+
+  - name: storage-v1
+    url: ${STORAGE_URL}
+    routes:
+      - name: storage-v1-route
+        strip_path: true
+        paths:
+          - /storage/v1
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - X-Auth-Token
+            - X-Upsert
+            - apikey
+            - Range
+            - Content-Range
+          exposed_headers:
+            - Content-Range
+          max_age: 3600
+          credentials: true
+
+consumers:
+  - username: anon
+    keyauth_credentials:
+      - key: ${SUPABASE_ANON_KEY}
+  - username: service_role
+    keyauth_credentials:
+      - key: ${SUPABASE_SERVICE_KEY}
