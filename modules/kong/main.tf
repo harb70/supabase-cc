@@ -24,10 +24,10 @@ resource "clevercloud_docker" "kong" {
   environment = {
     CC_DOCKERFILE                = "docker/kong/Dockerfile"
     KONG_DATABASE                = "off"
-    KONG_DECLARATIVE_CONFIG      = "/app/kong.yml"
+    KONG_DECLARATIVE_CONFIG      = "/usr/local/kong/declarative/kong.yml"
     KONG_PROXY_LISTEN            = "0.0.0.0:8080"
     KONG_ADMIN_LISTEN            = "0.0.0.0:8001"
-    KONG_LOG_LEVEL               = "info"
+    KONG_LOG_LEVEL               = "debug"
     KONG_PLUGINS                 = "bundled,cors,key-auth,request-transformer"
     SUPABASE_ANON_KEY            = var.anon_key
     SUPABASE_SERVICE_KEY         = var.service_role_key

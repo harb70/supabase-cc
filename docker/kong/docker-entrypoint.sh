@@ -1,14 +1,25 @@
 #!/bin/sh
 set -e
 
+echo "=== Kong Entrypoint Starting ==="
+echo "GOTRUE_URL: ${GOTRUE_URL:-NOT SET}"
+echo "POSTGREST_URL: ${POSTGREST_URL:-NOT SET}"
+echo "REALTIME_URL: ${REALTIME_URL:-NOT SET}"
+echo "STORAGE_URL: ${STORAGE_URL:-NOT SET}"
+
 # Substitute environment variables in kong.yml template
-# Write to /tmp because /app is not writable by kong user
-envsubst < /app/kong.yml.template > /tmp/kong.yml
+echo "Generating kong.yml from template..."
+envsubst < /home/kong/kong.yml.template > /usr/local/kong/declarative/kong.yml
 
-# Execute Kong with the generated config
-export KONG_DECLARATIVE_CONFIG=/tmp/kong.yml
-# Use prefix directory for runtime files
-export KONG_PREFIX=/tmp/kong
+echo "Generated config:"
+cat /usr/local/kong/declarative/kong.yml
 
-# Start Kong (foreground mode for Docker)
-exec kong start --nginx-conf /usr/local/kong/template/nginx.lua
+# Validate configuration
+echo "Validating Kong configuration..."
+kong config parse /usr/local/kong/declarative/kong.yml || {
+    echo "ERROR: Kong configuration validation failed!"
+    exit 1
+}
+
+echo "Starting Kong..."
+exec kong start --vv
