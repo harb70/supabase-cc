@@ -37,7 +37,7 @@ resource "clevercloud_docker" "kong" {
     REALTIME_URL                 = var.realtime_url
     STORAGE_URL                  = var.enable_storage ? var.storage_url : ""
     CC_DOCKER_EXPOSED_HTTP_PORT  = "8080"
-    CC_HEALTH_CHECK_PATH         = "/status"
+    CC_HEALTH_CHECK_PATH         = "/"
   }
 
   lifecycle {
