@@ -7,4 +7,8 @@ envsubst < /app/kong.yml.template > /tmp/kong.yml
 
 # Execute Kong with the generated config
 export KONG_DECLARATIVE_CONFIG=/tmp/kong.yml
-exec kong docker-start
+# Use prefix directory for runtime files
+export KONG_PREFIX=/tmp/kong
+
+# Start Kong (foreground mode for Docker)
+exec kong start --nginx-conf /usr/local/kong/template/nginx.lua
