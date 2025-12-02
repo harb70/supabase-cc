@@ -37,9 +37,9 @@ output "kong_app_id" {
   value       = module.kong.app_id
 }
 
-output "postgresql_app_id" {
-  description = "PostgreSQL application ID on Clever Cloud"
-  value       = module.postgresql.app_id
+output "postgresql_addon_id" {
+  description = "PostgreSQL addon ID on Clever Cloud"
+  value       = module.postgresql.addon_id
 }
 
 output "gotrue_app_id" {
@@ -75,12 +75,11 @@ output "cellar_host" {
 output "internal_urls" {
   description = "Internal service URLs for debugging"
   value = {
-    postgresql = module.postgresql.internal_url
-    gotrue     = module.gotrue.internal_url
-    postgrest  = module.postgrest.internal_url
-    realtime   = module.realtime.internal_url
-    supavisor  = module.supavisor.internal_url
-    storage    = var.enable_storage ? module.storage[0].internal_url : null
+    gotrue    = module.gotrue.internal_url
+    postgrest = module.postgrest.internal_url
+    realtime  = module.realtime.internal_url
+    supavisor = module.supavisor.internal_url
+    storage   = var.enable_storage ? module.storage[0].internal_url : null
   }
   sensitive = true
 }

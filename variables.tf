@@ -3,6 +3,18 @@ variable "organisation" {
   type        = string
 }
 
+variable "clever_token" {
+  description = "Clever Cloud OAuth1 token"
+  type        = string
+  sensitive   = true
+}
+
+variable "clever_secret" {
+  description = "Clever Cloud OAuth1 secret"
+  type        = string
+  sensitive   = true
+}
+
 variable "environment" {
   description = "Environment name (production, staging, development)"
   type        = string
@@ -112,25 +124,29 @@ variable "cellar_plan" {
   default     = "cellar-s"
 }
 
+variable "postgresql_plan" {
+  description = "PostgreSQL addon plan (dev, s, m, l, xl, xxl)"
+  type        = string
+  default     = "m"
+}
+
 variable "flavors" {
-  description = "Instance flavors for each service"
+  description = "Instance flavors for Docker services"
   type = object({
-    postgresql = string
-    kong       = string
-    gotrue     = string
-    postgrest  = string
-    realtime   = string
-    supavisor  = string
-    storage    = string
+    kong      = string
+    gotrue    = string
+    postgrest = string
+    realtime  = string
+    supavisor = string
+    storage   = string
   })
   default = {
-    postgresql = "M"
-    kong       = "XS"
-    gotrue     = "XS"
-    postgrest  = "XS"
-    realtime   = "S"
-    supavisor  = "XS"
-    storage    = "XS"
+    kong      = "XS"
+    gotrue    = "XS"
+    postgrest = "XS"
+    realtime  = "S"
+    supavisor = "XS"
+    storage   = "XS"
   }
 }
 

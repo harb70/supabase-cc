@@ -17,13 +17,12 @@ resource "clevercloud_docker" "kong" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository           = var.git_repository
-    authentication_basic = var.git_auth
-    commit               = "refs/heads/main"
-    dockerfile           = "docker/kong/Dockerfile"
+    repository = var.git_repository
+    commit     = "refs/heads/master"
   }
 
   environment = {
+    CC_DOCKERFILE                = "docker/kong/Dockerfile"
     KONG_DATABASE                = "off"
     KONG_DECLARATIVE_CONFIG      = "/app/kong.yml"
     KONG_PROXY_LISTEN            = "0.0.0.0:8080"

@@ -17,13 +17,12 @@ resource "clevercloud_docker" "postgrest" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository           = var.git_repository
-    authentication_basic = var.git_auth
-    commit               = "refs/heads/main"
-    dockerfile           = "docker/postgrest/Dockerfile"
+    repository = var.git_repository
+    commit     = "refs/heads/master"
   }
 
   environment = {
+    CC_DOCKERFILE                    = "docker/postgrest/Dockerfile"
     PGRST_DB_URI                     = var.database_url
     PGRST_DB_SCHEMAS                 = "public,storage,graphql_public"
     PGRST_DB_ANON_ROLE               = "anon"

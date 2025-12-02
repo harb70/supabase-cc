@@ -1,35 +1,36 @@
-output "app_id" {
-  description = "Application ID"
-  value       = clevercloud_docker.postgresql.id
+output "addon_id" {
+  description = "PostgreSQL Addon ID"
+  value       = clevercloud_postgresql.database.id
 }
 
 output "host" {
   description = "PostgreSQL host"
-  value       = "${clevercloud_docker.postgresql.id}.cleverapps.io"
+  value       = clevercloud_postgresql.database.host
 }
 
 output "port" {
   description = "PostgreSQL port"
-  value       = 5432
+  value       = clevercloud_postgresql.database.port
 }
 
 output "database" {
   description = "Database name"
-  value       = "postgres"
+  value       = clevercloud_postgresql.database.database
 }
 
 output "user" {
   description = "Database user"
-  value       = "postgres"
+  value       = clevercloud_postgresql.database.user
+}
+
+output "password" {
+  description = "Database password"
+  value       = clevercloud_postgresql.database.password
+  sensitive   = true
 }
 
 output "connection_string" {
   description = "PostgreSQL connection string"
-  value       = "postgresql://postgres:${var.postgres_password}@${clevercloud_docker.postgresql.id}.cleverapps.io:5432/postgres"
+  value       = "postgresql://${clevercloud_postgresql.database.user}:${clevercloud_postgresql.database.password}@${clevercloud_postgresql.database.host}:${clevercloud_postgresql.database.port}/${clevercloud_postgresql.database.database}"
   sensitive   = true
-}
-
-output "internal_url" {
-  description = "Internal URL for service discovery"
-  value       = "http://${clevercloud_docker.postgresql.id}.cleverapps.io:5432"
 }

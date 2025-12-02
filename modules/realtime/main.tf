@@ -17,13 +17,12 @@ resource "clevercloud_docker" "realtime" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository           = var.git_repository
-    authentication_basic = var.git_auth
-    commit               = "refs/heads/main"
-    dockerfile           = "docker/realtime/Dockerfile"
+    repository = var.git_repository
+    commit     = "refs/heads/master"
   }
 
   environment = {
+    CC_DOCKERFILE              = "docker/realtime/Dockerfile"
     PORT                       = "8080"
     DB_HOST                    = var.db_host
     DB_PORT                    = tostring(var.db_port)

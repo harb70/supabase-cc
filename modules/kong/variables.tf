@@ -65,12 +65,7 @@ variable "enable_storage" {
 }
 
 variable "git_repository" {
-  description = "Git repository URL containing the Dockerfile"
-  type        = string
-}
-
-variable "git_auth" {
-  description = "Git authentication (user:token)"
+  description = "Git repository URL with embedded credentials"
   type        = string
   sensitive   = true
 }

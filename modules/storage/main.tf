@@ -17,13 +17,12 @@ resource "clevercloud_docker" "storage" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository           = var.git_repository
-    authentication_basic = var.git_auth
-    commit               = "refs/heads/main"
-    dockerfile           = "docker/storage/Dockerfile"
+    repository = var.git_repository
+    commit     = "refs/heads/master"
   }
 
   environment = {
+    CC_DOCKERFILE                = "docker/storage/Dockerfile"
     PORT                         = "8080"
     SERVER_PORT                  = "8080"
     ANON_KEY                     = var.anon_key

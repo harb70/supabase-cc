@@ -17,13 +17,12 @@ resource "clevercloud_docker" "gotrue" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository           = var.git_repository
-    authentication_basic = var.git_auth
-    commit               = "refs/heads/main"
-    dockerfile           = "docker/gotrue/Dockerfile"
+    repository = var.git_repository
+    commit     = "refs/heads/master"
   }
 
   environment = {
+    CC_DOCKERFILE                      = "docker/gotrue/Dockerfile"
     GOTRUE_API_HOST                    = "0.0.0.0"
     GOTRUE_API_PORT                    = "8080"
     API_EXTERNAL_URL                   = var.api_external_url

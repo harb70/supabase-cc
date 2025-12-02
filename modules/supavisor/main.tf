@@ -17,13 +17,12 @@ resource "clevercloud_docker" "supavisor" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository           = var.git_repository
-    authentication_basic = var.git_auth
-    commit               = "refs/heads/main"
-    dockerfile           = "docker/supavisor/Dockerfile"
+    repository = var.git_repository
+    commit     = "refs/heads/master"
   }
 
   environment = {
+    CC_DOCKERFILE               = "docker/supavisor/Dockerfile"
     PORT                        = "8080"
     DATABASE_URL                = var.database_url
     CLUSTER_POSTGRES            = "true"

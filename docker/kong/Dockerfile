@@ -2,7 +2,8 @@ FROM kong:2.8.1
 
 USER root
 
-COPY kong.yml /app/kong.yml
+# Le contexte Docker est la racine du repo
+COPY docker/kong/kong.yml /app/kong.yml
 
 RUN chmod 644 /app/kong.yml
 
