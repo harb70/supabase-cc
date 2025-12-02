@@ -21,5 +21,6 @@ kong config parse /usr/local/kong/declarative/kong.yml || {
     exit 1
 }
 
-echo "Starting Kong..."
+echo "Starting Kong in foreground mode..."
+export KONG_NGINX_DAEMON=off
 exec kong start --vv
