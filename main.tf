@@ -17,6 +17,11 @@ provider "clevercloud" {
   organisation = var.organisation
 }
 
+locals {
+  git_repository = var.git_repository
+  git_auth       = "${var.git_deploy_user}:${var.git_deploy_token}"
+}
+
 module "config" {
   source = "./modules/config"
 
@@ -35,6 +40,8 @@ module "postgresql" {
   flavor            = var.flavors.postgresql
   postgres_password = local.postgres_password
   jwt_secret        = local.jwt_secret
+  git_repository    = local.git_repository
+  git_auth          = local.git_auth
 
   depends_on = [module.config]
 }
@@ -50,6 +57,8 @@ module "supavisor" {
   jwt_secret      = local.jwt_secret
   secret_key_base = local.secret_key_base
   vault_enc_key   = local.vault_enc_key
+  git_repository  = local.git_repository
+  git_auth        = local.git_auth
 
   depends_on = [module.postgresql]
 }
@@ -71,6 +80,8 @@ module "gotrue" {
   smtp_pass            = var.smtp_pass
   disable_signup       = var.disable_signup
   mailer_autoconfirm   = var.mailer_autoconfirm
+  git_repository       = local.git_repository
+  git_auth             = local.git_auth
 
   depends_on = [module.postgresql]
 }
@@ -78,12 +89,14 @@ module "gotrue" {
 module "postgrest" {
   source = "./modules/postgrest"
 
-  organisation = var.organisation
-  environment  = var.environment
-  region       = var.region
-  flavor       = var.flavors.postgrest
-  database_url = module.postgresql.connection_string
-  jwt_secret   = local.jwt_secret
+  organisation   = var.organisation
+  environment    = var.environment
+  region         = var.region
+  flavor         = var.flavors.postgrest
+  database_url   = module.postgresql.connection_string
+  jwt_secret     = local.jwt_secret
+  git_repository = local.git_repository
+  git_auth       = local.git_auth
 
   depends_on = [module.postgresql]
 }
@@ -102,6 +115,8 @@ module "realtime" {
   db_password     = local.postgres_password
   jwt_secret      = local.jwt_secret
   secret_key_base = local.secret_key_base
+  git_repository  = local.git_repository
+  git_auth        = local.git_auth
 
   depends_on = [module.postgresql]
 }
@@ -124,6 +139,8 @@ module "storage" {
   s3_access_key       = module.config.cellar_key_id
   s3_secret_key       = module.config.cellar_key_secret
   file_size_limit     = var.file_size_limit
+  git_repository      = local.git_repository
+  git_auth            = local.git_auth
 
   depends_on = [module.postgrest, module.config]
 }
@@ -143,6 +160,8 @@ module "kong" {
   realtime_url       = module.realtime.internal_url
   storage_url        = var.enable_storage ? module.storage[0].internal_url : ""
   enable_storage     = var.enable_storage
+  git_repository     = local.git_repository
+  git_auth           = local.git_auth
 
   depends_on = [
     module.gotrue,

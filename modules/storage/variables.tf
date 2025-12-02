@@ -76,8 +76,13 @@ variable "file_size_limit" {
   default     = 52428800
 }
 
-variable "docker_repository" {
-  description = "Git repository containing the Dockerfile"
+variable "git_repository" {
+  description = "Git repository URL containing the Dockerfile"
   type        = string
-  default     = ""
+}
+
+variable "git_auth" {
+  description = "Git authentication (user:token)"
+  type        = string
+  sensitive   = true
 }

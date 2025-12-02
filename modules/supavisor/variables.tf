@@ -43,8 +43,13 @@ variable "vault_enc_key" {
   sensitive   = true
 }
 
-variable "docker_repository" {
-  description = "Git repository containing the Dockerfile"
+variable "git_repository" {
+  description = "Git repository URL containing the Dockerfile"
   type        = string
-  default     = ""
+}
+
+variable "git_auth" {
+  description = "Git authentication (user:token)"
+  type        = string
+  sensitive   = true
 }

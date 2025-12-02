@@ -57,7 +57,11 @@ flavors = {
   storage    = "XS"  # 512MB - File storage API
 }
 
-# Docker registry (optional - for private images)
-# docker_registry          = "registry.example.com"
-# docker_registry_user     = "username"
-# docker_registry_password = "password"
+# GitLab repository configuration
+# Repository containing Dockerfiles (default is already set)
+# git_repository = "https://gitlab.com/gks-conseil/supabase-infrastructure.git"
+
+# GitLab Deploy Token (required for private repository)
+# Create at: GitLab > Settings > Repository > Deploy tokens
+# Scope: read_repository
+git_deploy_token = "gldt-xxxxxxxxxxxx"

@@ -17,7 +17,10 @@ resource "clevercloud_docker" "gotrue" {
   biggest_flavor     = var.flavor
 
   deployment {
-    repository = var.docker_repository
+    repository           = var.git_repository
+    authentication_basic = var.git_auth
+    commit               = "refs/heads/main"
+    dockerfile           = "docker/gotrue/Dockerfile"
   }
 
   environment = {

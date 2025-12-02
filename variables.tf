@@ -134,21 +134,20 @@ variable "flavors" {
   }
 }
 
-variable "docker_registry" {
-  description = "Docker registry URL for custom images"
+variable "git_repository" {
+  description = "Git repository URL containing Dockerfiles"
   type        = string
-  default     = ""
+  default     = "https://gitlab.com/gks-conseil/supabase-infrastructure.git"
 }
 
-variable "docker_registry_user" {
-  description = "Docker registry username"
+variable "git_deploy_user" {
+  description = "Git deploy token username"
   type        = string
-  default     = ""
+  default     = "gitlab+deploy-token"
 }
 
-variable "docker_registry_password" {
-  description = "Docker registry password"
+variable "git_deploy_token" {
+  description = "Git deploy token for private repository access"
   type        = string
   sensitive   = true
-  default     = ""
 }
