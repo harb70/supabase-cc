@@ -125,9 +125,9 @@ variable "cellar_plan" {
 }
 
 variable "postgresql_plan" {
-  description = "PostgreSQL addon plan (dev, s, m, l, xl, xxl)"
+  description = "PostgreSQL addon plan (dev, xs_sml, s_sml, m_sml, l_sml, xl_sml, xxl_sml, etc.)"
   type        = string
-  default     = "m"
+  default     = "m_sml"
 }
 
 variable "flavors" {
