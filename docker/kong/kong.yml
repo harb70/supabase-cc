@@ -6,7 +6,7 @@ services:
     url: http://localhost:8001/status
     routes:
       - name: health-route
-        strip_path: false
+        strip_path: true
         paths:
           - /health
           - /
