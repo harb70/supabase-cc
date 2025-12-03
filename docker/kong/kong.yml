@@ -2,6 +2,18 @@ _format_version: "2.1"
 _transform: true
 
 services:
+  - name: health
+    url: http://localhost:8001/status
+    routes:
+      - name: health-route
+        strip_path: false
+        paths:
+          - /health
+          - /
+        protocols:
+          - http
+          - https
+
   - name: auth-v1
     url: ${GOTRUE_URL}
     routes:

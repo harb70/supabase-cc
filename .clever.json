@@ -1,0 +1,12 @@
+{
+  "apps": [
+    {
+      "app_id": "app_22564caa-bc84-4a7d-a5b9-dbab3b291d45",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_22564caa-bc84-4a7d-a5b9-dbab3b291d45.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_22564caa-bc84-4a7d-a5b9-dbab3b291d45.git",
+      "name": "production-supabase-kong",
+      "alias": "kong"
+    }
+  ]
+}
