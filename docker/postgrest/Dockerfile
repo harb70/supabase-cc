@@ -1,4 +1,4 @@
-FROM postgrest/postgrest:v14.0.0
+FROM postgrest/postgrest:v12.2.3
 
 ENV PGRST_SERVER_PORT=8080
 
