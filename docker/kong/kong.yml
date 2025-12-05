@@ -258,14 +258,14 @@ services:
           allow:
             - admin
 
-  ## Dashboard (Studio) - catch all remaining routes with Basic Auth
+  ## Dashboard (Studio) - accessible via /studio with Basic Auth
   - name: dashboard
     url: ${STUDIO_URL}
     routes:
-      - name: dashboard-all
+      - name: dashboard-studio
         strip_path: true
         paths:
-          - /
+          - /studio
         protocols:
           - http
           - https
@@ -290,3 +290,47 @@ services:
       - name: basic-auth
         config:
           hide_credentials: true
+
+  ## Default root - returns API info (no auth required for discovery)
+  - name: api-default
+    url: ${POSTGREST_URL}
+    routes:
+      - name: api-default-route
+        strip_path: false
+        paths:
+          - /
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+            - apikey
+          max_age: 3600
+          credentials: true
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          key_in_query: true
+          key_in_header: true
+          hide_credentials: false
+      - name: acl
+        config:
+          hide_groups_header: true
+          allow:
+            - admin
+            - anon
