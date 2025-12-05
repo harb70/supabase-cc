@@ -24,8 +24,8 @@ resource "clevercloud_docker" "studio" {
   environment = {
     CC_DOCKERFILE = "docker/studio/Dockerfile"
 
-    # Network binding (IPv4 and IPv6)
-    HOSTNAME = "::"
+    # Network binding (IPv4 for Clever Cloud healthcheck)
+    HOSTNAME = "0.0.0.0"
 
     # PostgreSQL connection
     POSTGRES_HOST     = var.db_host
