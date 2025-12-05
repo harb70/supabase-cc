@@ -173,6 +173,11 @@ module "studio" {
   realtime_url              = module.realtime.internal_url
   storage_url               = var.enable_storage ? module.storage[0].internal_url : ""
   pg_meta_url               = module.pg_meta[0].internal_url
+  db_host                   = module.postgresql.host
+  db_port                   = module.postgresql.port
+  db_name                   = module.postgresql.database
+  db_password               = module.postgresql.password
+  jwt_secret                = local.jwt_secret
   git_repository            = local.git_repository_auth
 
   depends_on = [

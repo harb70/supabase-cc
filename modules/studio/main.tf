@@ -24,26 +24,30 @@ resource "clevercloud_docker" "studio" {
   environment = {
     CC_DOCKERFILE = "docker/studio/Dockerfile"
 
+    # Network binding (IPv4 and IPv6)
+    HOSTNAME = "::"
+
+    # PostgreSQL connection
+    POSTGRES_HOST     = var.db_host
+    POSTGRES_PORT     = var.db_port
+    POSTGRES_DB       = var.db_name
+    POSTGRES_PASSWORD = var.db_password
+
     # Studio configuration
     STUDIO_PG_META_URL         = var.pg_meta_url
     SUPABASE_URL               = var.supabase_url
     SUPABASE_PUBLIC_URL        = var.supabase_url
     SUPABASE_ANON_KEY          = var.supabase_anon_key
     SUPABASE_SERVICE_KEY       = var.supabase_service_role_key
+    AUTH_JWT_SECRET            = var.jwt_secret
 
-    # Internal service URLs
-    GOTRUE_URL                 = var.gotrue_url
-    POSTGREST_URL              = var.postgrest_url
-    REALTIME_URL               = var.realtime_url
-    STORAGE_URL                = var.storage_url
-
-    # Next.js configuration
-    NEXT_PUBLIC_SUPABASE_URL   = var.supabase_url
-    NEXT_PUBLIC_SUPABASE_ANON_KEY = var.supabase_anon_key
+    # Default organization/project
+    DEFAULT_ORGANIZATION_NAME  = "Default Organization"
+    DEFAULT_PROJECT_NAME       = "Default Project"
 
     # Clever Cloud Docker configuration
     CC_DOCKER_EXPOSED_HTTP_PORT = "3000"
-    CC_HEALTH_CHECK_PATH        = "/api/profile"
+    CC_HEALTH_CHECK_PATH        = "/api/platform/profile"
   }
 
   lifecycle {

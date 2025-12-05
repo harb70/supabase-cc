@@ -62,6 +62,33 @@ variable "pg_meta_url" {
   type        = string
 }
 
+variable "db_host" {
+  description = "PostgreSQL host"
+  type        = string
+}
+
+variable "db_port" {
+  description = "PostgreSQL port"
+  type        = string
+}
+
+variable "db_name" {
+  description = "PostgreSQL database name"
+  type        = string
+}
+
+variable "db_password" {
+  description = "PostgreSQL password"
+  type        = string
+  sensitive   = true
+}
+
+variable "jwt_secret" {
+  description = "JWT secret"
+  type        = string
+  sensitive   = true
+}
+
 variable "git_repository" {
   description = "Git repository URL with embedded credentials"
   type        = string
