@@ -7,6 +7,62 @@
       "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_22564caa-bc84-4a7d-a5b9-dbab3b291d45.git",
       "name": "production-supabase-kong",
       "alias": "kong"
+    },
+    {
+      "app_id": "app_c7d7cbb6-2e51-4dad-bf62-7753cad24346",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_c7d7cbb6-2e51-4dad-bf62-7753cad24346.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_c7d7cbb6-2e51-4dad-bf62-7753cad24346.git",
+      "name": "production-supabase-auth",
+      "alias": "gotrue"
+    },
+    {
+      "app_id": "app_1b3a6b20-d982-47c4-8cb4-a9366a817d8b",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_1b3a6b20-d982-47c4-8cb4-a9366a817d8b.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_1b3a6b20-d982-47c4-8cb4-a9366a817d8b.git",
+      "name": "production-supabase-rest",
+      "alias": "postgrest"
+    },
+    {
+      "app_id": "app_87b5d1d3-8061-42ec-88af-cc0ab1c5ca30",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_87b5d1d3-8061-42ec-88af-cc0ab1c5ca30.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_87b5d1d3-8061-42ec-88af-cc0ab1c5ca30.git",
+      "name": "production-supabase-storage",
+      "alias": "storage"
+    },
+    {
+      "app_id": "app_4af313ad-aaf3-4f7c-bd93-7e7d42265c8c",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_4af313ad-aaf3-4f7c-bd93-7e7d42265c8c.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_4af313ad-aaf3-4f7c-bd93-7e7d42265c8c.git",
+      "name": "production-supabase-realtime",
+      "alias": "realtime"
+    },
+    {
+      "app_id": "app_58eeefc8-5855-4be7-b288-d3c9d78384b9",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_58eeefc8-5855-4be7-b288-d3c9d78384b9.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_58eeefc8-5855-4be7-b288-d3c9d78384b9.git",
+      "name": "production-supabase-pooler",
+      "alias": "supavisor"
+    },
+    {
+      "app_id": "app_a3286bf1-e69a-4ef0-8a3a-fca4f513ffb1",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_a3286bf1-e69a-4ef0-8a3a-fca4f513ffb1.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_a3286bf1-e69a-4ef0-8a3a-fca4f513ffb1.git",
+      "name": "production-supabase-studio",
+      "alias": "studio-new"
+    },
+    {
+      "app_id": "app_1698f8e4-2433-4867-9bc1-922e3ec0e020",
+      "org_id": "orga_9483dd23-5dae-4c60-953a-ac797b7c4ef4",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_1698f8e4-2433-4867-9bc1-922e3ec0e020.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_1698f8e4-2433-4867-9bc1-922e3ec0e020.git",
+      "name": "production-supabase-meta",
+      "alias": "pg-meta"
     }
   ]
 }
