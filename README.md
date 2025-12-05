@@ -66,6 +66,94 @@ Les routes API (`/rest/v1/`, `/auth/v1/`, etc.) utilisent l'authentification par
 - [Clever Cloud CLI](https://www.clever-cloud.com/doc/clever-tools/getting_started/)
 - Compte Clever Cloud avec credentials OAuth1
 - Git repository pour héberger les Dockerfiles
+- Addon PostgreSQL Clever Cloud (voir section ci-dessous)
+
+## Prérequis PostgreSQL (Addon Clever Cloud)
+
+Supabase nécessite un addon PostgreSQL Clever Cloud avec une configuration spécifique. **Ces modifications doivent être demandées au support Clever Cloud.**
+
+### Extensions requises
+
+| Extension | Criticité | Usage |
+|-----------|-----------|-------|
+| `uuid-ossp` | CRITIQUE | Génération UUID (disponible par défaut) |
+| `pgcrypto` | CRITIQUE | Cryptographie (disponible par défaut) |
+| `pgjwt` | CRITIQUE | Génération/validation JWT pour l'authentification |
+| `pgsodium` | CRITIQUE | Chiffrement Vault et secrets |
+| `pg_graphql` | CRITIQUE | API GraphQL native |
+| `wal2json` | CRITIQUE | Realtime replication (changements en temps réel) |
+| `pg_net` | IMPORTANT | Webhooks HTTP depuis PostgreSQL |
+| `vector` (pgvector) | OPTIONNEL | Recherche vectorielle / embeddings IA |
+| `pg_stat_statements` | OPTIONNEL | Monitoring des requêtes |
+
+### Droits utilisateur requis
+
+L'utilisateur PostgreSQL fourni par Clever Cloud doit avoir les attributs suivants :
+
+```sql
+-- Droits requis sur l'utilisateur addon
+SUPERUSER          -- Requis pour créer les rôles et extensions
+CREATEROLE         -- Création des rôles Supabase (anon, authenticated, service_role)
+CREATEDB           -- Création de bases de données (optionnel)
+REPLICATION        -- Pour les slots de réplication (Realtime)
+```
+
+### Configuration WAL
+
+```sql
+-- Requis pour Realtime (réplication logique)
+ALTER SYSTEM SET wal_level = 'logical';
+-- Redémarrage addon requis après cette modification
+```
+
+### Configuration pgsodium
+
+```sql
+-- Dans postgresql.auto.conf (via ALTER SYSTEM)
+ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements, wal2json, pg_net, pgsodium';
+ALTER SYSTEM SET pgsodium.enable_event_trigger = 'on';
+-- Redémarrage addon requis
+```
+
+### Rôles Supabase à créer
+
+Une fois les droits obtenus, les rôles suivants sont créés par les scripts d'initialisation :
+
+```sql
+-- Rôles Supabase
+CREATE ROLE anon NOLOGIN NOINHERIT;
+CREATE ROLE authenticated NOLOGIN NOINHERIT;
+CREATE ROLE service_role NOLOGIN NOINHERIT BYPASSRLS;
+CREATE ROLE authenticator NOINHERIT LOGIN PASSWORD 'your-password';
+CREATE ROLE supabase_admin NOINHERIT BYPASSRLS;
+
+-- Grants
+GRANT anon, authenticated, service_role TO authenticator;
+GRANT ALL ON DATABASE <dbname> TO supabase_admin;
+```
+
+### Demande au support Clever Cloud
+
+Lors de la création de l'addon PostgreSQL, contacter le support avec :
+
+```
+Objet: Configuration PostgreSQL pour Supabase self-hosted
+
+Demandes:
+1. Attribuer SUPERUSER et CREATEROLE à l'utilisateur addon
+2. Installer les extensions: pgjwt, pgsodium, pg_graphql, wal2json, pg_net
+3. Configurer wal_level = 'logical'
+4. Ajouter à shared_preload_libraries: wal2json, pg_net, pgsodium
+5. Configurer pgsodium.enable_event_trigger = 'on'
+6. Redémarrer l'addon après configuration
+
+Addon ID: <votre-addon-id>
+```
+
+### Port non standard
+
+**ATTENTION** : L'addon PostgreSQL Clever Cloud utilise un port non standard (ex: 7303).
+Tous les services doivent être configurés avec ce port dans leur connection string.
 
 ## Quick Start
 
