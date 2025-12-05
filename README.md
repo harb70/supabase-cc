@@ -305,15 +305,17 @@ docker_registry_password = "password"
 | Kong | XS | 1 GB | ~16€ |
 | GoTrue | XS | 1 GB | ~16€ |
 | PostgREST | XS | 1 GB | ~16€ |
-| Realtime | S | 2 GB | ~27€ |
+| Realtime | XS | 1 GB | ~16€ |
 | Supavisor | XS | 1 GB | ~16€ |
 | Storage | XS | 1 GB | ~16€ |
 | Studio | XS | 1 GB | ~16€ |
 | pg-meta | XS | 1 GB | ~16€ |
 | Cellar (S3) | - | 100 GB | ~5€ |
-| **Total** | | | **~160€/mois** |
+| **Total** | | | **~150€/mois** |
 
-*Tarifs basés sur XS (1 vCPU, 1 GB RAM) ≈ 16€/mois et S (2 vCPU, 2 GB RAM) ≈ 27€/mois*
+*Tarifs basés sur XS (1 vCPU, 1 GB RAM) ≈ 16€/mois*
+
+> **Note Realtime** : XS (1 GB) supporte ~1 000-3 000 connexions WebSocket simultanées. Passer en S (2 GB, ~27€) si besoin de plus de capacité.
 
 ## Maintenance
 
