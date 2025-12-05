@@ -5,38 +5,60 @@ Infrastructure-as-Code pour déployer Supabase self-hosted sur Clever Cloud avec
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    CLEVER CLOUD INFRASTRUCTURE                   │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐       │
-│  │    KONG      │    │   GOTRUE     │    │  POSTGREST   │       │
-│  │ API Gateway  │───▶│    Auth      │    │   REST API   │       │
-│  │   (Docker)   │    │   (Docker)   │    │   (Docker)   │       │
-│  └──────────────┘    └──────────────┘    └──────────────┘       │
-│         │                   │                    │               │
-│         ▼                   ▼                    ▼               │
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐       │
-│  │   REALTIME   │    │  SUPAVISOR   │    │   STORAGE    │       │
-│  │  WebSocket   │    │   Pooler     │    │  File API    │       │
-│  │   (Docker)   │    │   (Docker)   │    │   (Docker)   │       │
-│  └──────────────┘    └──────────────┘    └──────────────┘       │
-│         │                   │                    │               │
-│         └───────────────────┴────────────────────┘               │
-│                             │                                    │
-│                             ▼                                    │
-│                 ┌──────────────────────┐                        │
-│                 │     POSTGRESQL       │                        │
-│                 │  supabase/postgres   │                        │
-│                 │      (Docker)        │                        │
-│                 └──────────────────────┘                        │
-│                                                                  │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │                    CELLAR (S3)                            │   │
-│  │                 Object Storage                            │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│                    CLEVER CLOUD INFRASTRUCTURE                       │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌──────────────┐                                                    │
+│  │    KONG      │ ─────────────────────────────────────────────┐    │
+│  │ API Gateway  │    Routes:                                    │    │
+│  │   (Docker)   │    /rest/v1/*  → PostgREST (key-auth)        │    │
+│  │              │    /auth/v1/*  → GoTrue (key-auth)           │    │
+│  │  Port: 8080  │    /realtime/* → Realtime (key-auth)         │    │
+│  │              │    /storage/*  → Storage (no auth)            │    │
+│  │              │    /pg/*       → pg-meta (key-auth admin)     │    │
+│  │              │    /*          → Studio (basic-auth)          │    │
+│  └──────────────┘                                                    │
+│         │                                                            │
+│         ▼                                                            │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐               │
+│  │   GOTRUE     │  │  POSTGREST   │  │   REALTIME   │               │
+│  │    Auth      │  │   REST API   │  │  WebSocket   │               │
+│  │   (Docker)   │  │   (Docker)   │  │   (Docker)   │               │
+│  └──────────────┘  └──────────────┘  └──────────────┘               │
+│         │                 │                  │                       │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐               │
+│  │   STORAGE    │  │   PG-META    │  │   STUDIO     │               │
+│  │  File API    │  │  DB Admin    │  │  Dashboard   │               │
+│  │   (Docker)   │  │   (Docker)   │  │   (Docker)   │               │
+│  └──────────────┘  └──────────────┘  └──────────────┘               │
+│         │                 │                  │                       │
+│         └─────────────────┴──────────────────┘                       │
+│                           │                                          │
+│                           ▼                                          │
+│               ┌──────────────────────┐                              │
+│               │     POSTGRESQL       │                              │
+│               │   Clever Cloud       │                              │
+│               │   Addon Managed      │                              │
+│               │   (Port: 7303)       │                              │
+│               └──────────────────────┘                              │
+│                                                                      │
+│  ┌──────────────────────────────────────────────────────────────┐   │
+│  │                      CELLAR (S3)                              │   │
+│  │                    Object Storage                             │   │
+│  └──────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────┘
 ```
+
+## Accès au Studio
+
+Le dashboard Supabase Studio est protégé par Basic Auth via Kong :
+
+- **URL** : `https://<kong-url>/`
+- **Username** : Défini par `studio_username` (default: `admin`)
+- **Password** : Défini par `studio_password`
+
+Les routes API (`/rest/v1/`, `/auth/v1/`, etc.) utilisent l'authentification par clé API (header `apikey`).
 
 ## Prérequis
 
@@ -143,25 +165,30 @@ infrastructure/
 ├── terraform.tfvars.example
 ├── modules/
 │   ├── config/             # Cellar S3
-│   ├── postgresql/         # Base de données
+│   ├── postgresql/         # Addon PostgreSQL Clever Cloud
 │   ├── kong/               # API Gateway
 │   ├── gotrue/             # Auth
 │   ├── postgrest/          # REST API
 │   ├── realtime/           # WebSocket
 │   ├── supavisor/          # Connection pooler
-│   └── storage/            # File storage
+│   ├── storage/            # File storage
+│   ├── studio/             # Dashboard Supabase
+│   └── pg-meta/            # PostgreSQL metadata API
 ├── docker/                 # Dockerfiles personnalisés
-│   ├── postgresql/
 │   ├── kong/
+│   │   ├── Dockerfile
+│   │   ├── kong.yml        # Configuration déclarative Kong
+│   │   └── docker-entrypoint.sh
 │   ├── gotrue/
 │   ├── postgrest/
 │   ├── realtime/
 │   ├── supavisor/
-│   └── storage/
+│   ├── storage/
+│   ├── studio/
+│   └── pg-meta/
 └── scripts/
     ├── generate-secrets.sh # Génération des secrets JWT
-    ├── init-db.sql         # Initialisation DB
-    └── smoke-test.sh       # Tests de validation
+    └── *.sql               # Scripts initialisation DB
 ```
 
 ## Dockerfiles
@@ -184,15 +211,17 @@ docker_registry_password = "password"
 
 | Service | Flavor | Coût/mois |
 |---------|--------|-----------|
-| PostgreSQL | M | ~15€ |
+| PostgreSQL Addon | Small Space | ~15€ |
 | Kong | XS | ~7€ |
 | GoTrue | XS | ~7€ |
 | PostgREST | XS | ~7€ |
 | Realtime | S | ~14€ |
 | Supavisor | XS | ~7€ |
 | Storage | XS | ~7€ |
+| Studio | XS | ~7€ |
+| pg-meta | XS | ~7€ |
 | Cellar | S | ~5€ |
-| **Total** | | **~70€/mois** |
+| **Total** | | **~85€/mois** |
 
 ## Maintenance
 
@@ -229,6 +258,28 @@ Utiliser `pg_dump` via connexion SSH ou configurer des backups automatiques via 
 
 1. Vérifier que le slot de réplication existe
 2. Vérifier les logs pour les erreurs WAL
+
+## Utilisation API (N8N, applications externes)
+
+Les routes API sont accessibles via l'URL Kong avec le header `apikey` :
+
+```bash
+# Exemple avec curl
+curl -X GET "https://<kong-url>/rest/v1/users" \
+  -H "apikey: <service_role_key>" \
+  -H "Authorization: Bearer <service_role_key>"
+
+# Pour N8N ou autres outils
+# - Host: https://<kong-url>
+# - Header: apikey = <service_role_key> ou <anon_key>
+```
+
+**Routes disponibles** :
+- `/rest/v1/*` - API REST (PostgREST)
+- `/auth/v1/*` - Authentification (GoTrue)
+- `/realtime/v1/*` - WebSocket
+- `/storage/v1/*` - Fichiers (Storage gère sa propre auth)
+- `/pg/*` - Metadata DB (admin uniquement)
 
 ## Ressources
 
