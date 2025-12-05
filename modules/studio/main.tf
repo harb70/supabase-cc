@@ -25,14 +25,11 @@ resource "clevercloud_docker" "studio" {
     CC_DOCKERFILE = "docker/studio/Dockerfile"
 
     # Studio configuration
-    STUDIO_PG_META_URL         = "${var.postgrest_url}/pg"
+    STUDIO_PG_META_URL         = var.pg_meta_url
     SUPABASE_URL               = var.supabase_url
     SUPABASE_PUBLIC_URL        = var.supabase_url
     SUPABASE_ANON_KEY          = var.supabase_anon_key
     SUPABASE_SERVICE_KEY       = var.supabase_service_role_key
-
-    # Database connection for pg-meta
-    POSTGRES_PASSWORD          = regex("://[^:]+:([^@]+)@", var.database_url)[0]
 
     # Internal service URLs
     GOTRUE_URL                 = var.gotrue_url
@@ -43,7 +40,6 @@ resource "clevercloud_docker" "studio" {
     # Next.js configuration
     NEXT_PUBLIC_SUPABASE_URL   = var.supabase_url
     NEXT_PUBLIC_SUPABASE_ANON_KEY = var.supabase_anon_key
-    NEXT_ANALYTICS_BACKEND_PROVIDER = "postgres"
 
     # Clever Cloud Docker configuration
     CC_DOCKER_EXPOSED_HTTP_PORT = "3000"

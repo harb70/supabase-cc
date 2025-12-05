@@ -1,7 +1,40 @@
 _format_version: "2.1"
 _transform: true
 
+###
+### Consumers / Users
+###
+consumers:
+  - username: DASHBOARD
+  - username: anon
+    keyauth_credentials:
+      - key: ${SUPABASE_ANON_KEY}
+  - username: service_role
+    keyauth_credentials:
+      - key: ${SUPABASE_SERVICE_KEY}
+
+###
+### Access Control List
+###
+acls:
+  - consumer: anon
+    group: anon
+  - consumer: service_role
+    group: admin
+
+###
+### Dashboard credentials (Basic Auth)
+###
+basicauth_credentials:
+  - consumer: DASHBOARD
+    username: ${DASHBOARD_USERNAME}
+    password: ${DASHBOARD_PASSWORD}
+
+###
+### API Routes
+###
 services:
+  ## Health check endpoint
   - name: health
     url: http://localhost:8001/status
     routes:
@@ -9,11 +42,11 @@ services:
         strip_path: true
         paths:
           - /health
-          - /
         protocols:
           - http
           - https
 
+  ## Auth routes (GoTrue)
   - name: auth-v1
     url: ${GOTRUE_URL}
     routes:
@@ -50,7 +83,21 @@ services:
             - X-Supabase-Api-Version
           max_age: 3600
           credentials: true
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          key_in_query: true
+          key_in_header: true
+          hide_credentials: false
+      - name: acl
+        config:
+          hide_groups_header: true
+          allow:
+            - admin
+            - anon
 
+  ## REST routes (PostgREST)
   - name: rest-v1
     url: ${POSTGREST_URL}
     routes:
@@ -96,8 +143,15 @@ services:
             - apikey
           key_in_query: true
           key_in_header: true
-          hide_credentials: false
+          hide_credentials: true
+      - name: acl
+        config:
+          hide_groups_header: true
+          allow:
+            - admin
+            - anon
 
+  ## Realtime routes (WebSocket)
   - name: realtime-v1
     url: ${REALTIME_URL}
     routes:
@@ -128,7 +182,21 @@ services:
             - apikey
           max_age: 3600
           credentials: true
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          key_in_query: true
+          key_in_header: true
+          hide_credentials: false
+      - name: acl
+        config:
+          hide_groups_header: true
+          allow:
+            - admin
+            - anon
 
+  ## Storage routes
   - name: storage-v1
     url: ${STORAGE_URL}
     routes:
@@ -165,10 +233,60 @@ services:
           max_age: 3600
           credentials: true
 
-consumers:
-  - username: anon
-    keyauth_credentials:
-      - key: ${SUPABASE_ANON_KEY}
-  - username: service_role
-    keyauth_credentials:
-      - key: ${SUPABASE_SERVICE_KEY}
+  ## pg-meta routes (admin only)
+  - name: meta
+    url: ${PG_META_URL}
+    routes:
+      - name: meta-all
+        strip_path: true
+        paths:
+          - /pg/
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: key-auth
+        config:
+          key_names:
+            - apikey
+          key_in_query: true
+          key_in_header: true
+          hide_credentials: false
+      - name: acl
+        config:
+          hide_groups_header: true
+          allow:
+            - admin
+
+  ## Dashboard (Studio) - catch all remaining routes with Basic Auth
+  - name: dashboard
+    url: ${STUDIO_URL}
+    routes:
+      - name: dashboard-all
+        strip_path: true
+        paths:
+          - /
+        protocols:
+          - http
+          - https
+    plugins:
+      - name: cors
+        config:
+          origins:
+            - "*"
+          methods:
+            - GET
+            - POST
+            - PUT
+            - PATCH
+            - DELETE
+            - OPTIONS
+          headers:
+            - Accept
+            - Authorization
+            - Content-Type
+          max_age: 3600
+          credentials: true
+      - name: basic-auth
+        config:
+          hide_credentials: true

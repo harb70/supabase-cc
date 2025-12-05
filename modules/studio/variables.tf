@@ -36,12 +36,6 @@ variable "supabase_service_role_key" {
   sensitive   = true
 }
 
-variable "database_url" {
-  description = "PostgreSQL connection URL"
-  type        = string
-  sensitive   = true
-}
-
 variable "gotrue_url" {
   description = "Internal GoTrue URL"
   type        = string
@@ -61,6 +55,11 @@ variable "storage_url" {
   description = "Internal Storage URL"
   type        = string
   default     = ""
+}
+
+variable "pg_meta_url" {
+  description = "Internal pg-meta URL"
+  type        = string
 }
 
 variable "git_repository" {

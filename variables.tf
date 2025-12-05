@@ -112,6 +112,19 @@ variable "enable_studio" {
   default     = false
 }
 
+variable "dashboard_username" {
+  description = "Username for Studio dashboard Basic Auth"
+  type        = string
+  default     = "admin"
+}
+
+variable "dashboard_password" {
+  description = "Password for Studio dashboard Basic Auth"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "file_size_limit" {
   description = "Maximum file upload size in bytes"
   type        = number

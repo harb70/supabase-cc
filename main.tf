@@ -139,6 +139,51 @@ module "storage" {
   depends_on = [module.postgrest, module.config]
 }
 
+module "pg_meta" {
+  count  = var.enable_studio ? 1 : 0
+  source = "./modules/pg-meta"
+
+  organisation   = var.organisation
+  environment    = var.environment
+  region         = var.region
+  flavor         = "XS"
+  db_host        = module.postgresql.host
+  db_port        = module.postgresql.port
+  db_name        = module.postgresql.database
+  db_user        = module.postgresql.user
+  db_password    = module.postgresql.password
+  git_repository = local.git_repository_auth
+
+  depends_on = [module.postgresql]
+}
+
+module "studio" {
+  count  = var.enable_studio ? 1 : 0
+  source = "./modules/studio"
+
+  organisation              = var.organisation
+  environment               = var.environment
+  region                    = var.region
+  flavor                    = "XS"
+  supabase_url              = var.api_external_url
+  supabase_anon_key         = var.anon_key
+  supabase_service_role_key = var.service_role_key
+  gotrue_url                = module.gotrue.internal_url
+  postgrest_url             = module.postgrest.internal_url
+  realtime_url              = module.realtime.internal_url
+  storage_url               = var.enable_storage ? module.storage[0].internal_url : ""
+  pg_meta_url               = module.pg_meta[0].internal_url
+  git_repository            = local.git_repository_auth
+
+  depends_on = [
+    module.pg_meta,
+    module.gotrue,
+    module.postgrest,
+    module.realtime,
+    module.storage
+  ]
+}
+
 module "kong" {
   source = "./modules/kong"
 
@@ -154,39 +199,19 @@ module "kong" {
   realtime_url       = module.realtime.internal_url
   storage_url        = var.enable_storage ? module.storage[0].internal_url : ""
   enable_storage     = var.enable_storage
+  enable_studio      = var.enable_studio
+  studio_url         = var.enable_studio ? module.studio[0].internal_url : ""
+  pg_meta_url        = var.enable_studio ? module.pg_meta[0].internal_url : ""
+  studio_username    = var.dashboard_username
+  studio_password    = var.dashboard_password
   git_repository     = local.git_repository_auth
 
   depends_on = [
     module.gotrue,
     module.postgrest,
     module.realtime,
-    module.storage
-  ]
-}
-
-module "studio" {
-  count  = var.enable_studio ? 1 : 0
-  source = "./modules/studio"
-
-  organisation              = var.organisation
-  environment               = var.environment
-  region                    = var.region
-  flavor                    = "XS"
-  supabase_url              = var.api_external_url
-  supabase_anon_key         = var.anon_key
-  supabase_service_role_key = var.service_role_key
-  database_url              = module.postgresql.connection_string
-  gotrue_url                = module.gotrue.internal_url
-  postgrest_url             = module.postgrest.internal_url
-  realtime_url              = module.realtime.internal_url
-  storage_url               = var.enable_storage ? module.storage[0].internal_url : ""
-  git_repository            = local.git_repository_auth
-
-  depends_on = [
-    module.kong,
-    module.gotrue,
-    module.postgrest,
-    module.realtime,
-    module.storage
+    module.storage,
+    module.pg_meta,
+    module.studio
   ]
 }

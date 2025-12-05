@@ -64,6 +64,37 @@ variable "enable_storage" {
   default     = true
 }
 
+variable "enable_studio" {
+  description = "Enable studio routing with basic auth"
+  type        = bool
+  default     = false
+}
+
+variable "studio_url" {
+  description = "Studio internal URL"
+  type        = string
+  default     = ""
+}
+
+variable "pg_meta_url" {
+  description = "pg-meta internal URL"
+  type        = string
+  default     = ""
+}
+
+variable "studio_username" {
+  description = "Basic auth username for Studio"
+  type        = string
+  default     = "admin"
+}
+
+variable "studio_password" {
+  description = "Basic auth password for Studio"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "git_repository" {
   description = "Git repository URL with embedded credentials"
   type        = string
