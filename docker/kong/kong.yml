@@ -31,64 +31,52 @@ basicauth_credentials:
     password: ${DASHBOARD_PASSWORD}
 
 ###
-### API Routes
+### API Routes (specific routes BEFORE catch-all)
 ###
 services:
-  ## Health check endpoint
-  - name: health
-    url: http://localhost:8001/status
+  ## Open Auth routes (no auth required)
+  - name: auth-v1-open
+    url: ${GOTRUE_URL}/verify
     routes:
-      - name: health-route
+      - name: auth-v1-open
         strip_path: true
         paths:
-          - /health
-        protocols:
-          - http
-          - https
-
-  ## Auth routes (GoTrue)
-  - name: auth-v1
-    url: ${GOTRUE_URL}
-    routes:
-      - name: auth-v1-route
-        strip_path: true
-        paths:
-          - /auth/v1
-        protocols:
-          - http
-          - https
+          - /auth/v1/verify
     plugins:
       - name: cors
-        config:
-          origins:
-            - "*"
-          methods:
-            - GET
-            - POST
-            - PUT
-            - PATCH
-            - DELETE
-            - OPTIONS
-          headers:
-            - Accept
-            - Accept-Version
-            - Authorization
-            - Content-Length
-            - Content-MD5
-            - Content-Type
-            - Date
-            - X-Auth-Token
-            - apikey
-          exposed_headers:
-            - X-Supabase-Api-Version
-          max_age: 3600
-          credentials: true
+
+  - name: auth-v1-open-callback
+    url: ${GOTRUE_URL}/callback
+    routes:
+      - name: auth-v1-open-callback
+        strip_path: true
+        paths:
+          - /auth/v1/callback
+    plugins:
+      - name: cors
+
+  - name: auth-v1-open-authorize
+    url: ${GOTRUE_URL}/authorize
+    routes:
+      - name: auth-v1-open-authorize
+        strip_path: true
+        paths:
+          - /auth/v1/authorize
+    plugins:
+      - name: cors
+
+  ## Secure Auth routes
+  - name: auth-v1
+    url: ${GOTRUE_URL}/
+    routes:
+      - name: auth-v1-all
+        strip_path: true
+        paths:
+          - /auth/v1/
+    plugins:
+      - name: cors
       - name: key-auth
         config:
-          key_names:
-            - apikey
-          key_in_query: true
-          key_in_header: true
           hide_credentials: false
       - name: acl
         config:
@@ -97,52 +85,18 @@ services:
             - admin
             - anon
 
-  ## REST routes (PostgREST)
+  ## Secure REST routes
   - name: rest-v1
-    url: ${POSTGREST_URL}
+    url: ${POSTGREST_URL}/
     routes:
-      - name: rest-v1-route
+      - name: rest-v1-all
         strip_path: true
         paths:
-          - /rest/v1
-        protocols:
-          - http
-          - https
+          - /rest/v1/
     plugins:
       - name: cors
-        config:
-          origins:
-            - "*"
-          methods:
-            - GET
-            - POST
-            - PUT
-            - PATCH
-            - DELETE
-            - OPTIONS
-          headers:
-            - Accept
-            - Accept-Version
-            - Authorization
-            - Content-Length
-            - Content-MD5
-            - Content-Type
-            - Date
-            - X-Auth-Token
-            - apikey
-            - Prefer
-            - Range
-          exposed_headers:
-            - Content-Range
-            - X-Supabase-Api-Version
-          max_age: 3600
-          credentials: true
       - name: key-auth
         config:
-          key_names:
-            - apikey
-          key_in_query: true
-          key_in_header: true
           hide_credentials: true
       - name: acl
         config:
@@ -151,43 +105,18 @@ services:
             - admin
             - anon
 
-  ## Realtime routes (WebSocket)
-  - name: realtime-v1
-    url: ${REALTIME_URL}
+  ## Secure Realtime routes
+  - name: realtime-v1-ws
+    url: ${REALTIME_URL}/socket
     routes:
-      - name: realtime-v1-route
+      - name: realtime-v1-ws
         strip_path: true
         paths:
-          - /realtime/v1
-        protocols:
-          - http
-          - https
+          - /realtime/v1/
     plugins:
       - name: cors
-        config:
-          origins:
-            - "*"
-          methods:
-            - GET
-            - POST
-            - PUT
-            - PATCH
-            - DELETE
-            - OPTIONS
-          headers:
-            - Accept
-            - Authorization
-            - Content-Type
-            - X-Auth-Token
-            - apikey
-          max_age: 3600
-          credentials: true
       - name: key-auth
         config:
-          key_names:
-            - apikey
-          key_in_query: true
-          key_in_header: true
           hide_credentials: false
       - name: acl
         config:
@@ -196,61 +125,28 @@ services:
             - admin
             - anon
 
-  ## Storage routes
+  ## Storage routes (storage manages its own auth)
   - name: storage-v1
-    url: ${STORAGE_URL}
+    url: ${STORAGE_URL}/
     routes:
-      - name: storage-v1-route
+      - name: storage-v1-all
         strip_path: true
         paths:
-          - /storage/v1
-        protocols:
-          - http
-          - https
+          - /storage/v1/
     plugins:
       - name: cors
-        config:
-          origins:
-            - "*"
-          methods:
-            - GET
-            - POST
-            - PUT
-            - PATCH
-            - DELETE
-            - OPTIONS
-          headers:
-            - Accept
-            - Authorization
-            - Content-Type
-            - X-Auth-Token
-            - X-Upsert
-            - apikey
-            - Range
-            - Content-Range
-          exposed_headers:
-            - Content-Range
-          max_age: 3600
-          credentials: true
 
-  ## pg-meta routes (admin only)
+  ## Secure Database routes (admin only)
   - name: meta
-    url: ${PG_META_URL}
+    url: ${PG_META_URL}/
     routes:
       - name: meta-all
         strip_path: true
         paths:
           - /pg/
-        protocols:
-          - http
-          - https
     plugins:
       - name: key-auth
         config:
-          key_names:
-            - apikey
-          key_in_query: true
-          key_in_header: true
           hide_credentials: false
       - name: acl
         config:
@@ -258,79 +154,16 @@ services:
           allow:
             - admin
 
-  ## Dashboard (Studio) - accessible via /studio with Basic Auth
+  ## Protected Dashboard - catch all remaining routes (MUST BE LAST)
   - name: dashboard
-    url: ${STUDIO_URL}
+    url: ${STUDIO_URL}/
     routes:
-      - name: dashboard-studio
+      - name: dashboard-all
         strip_path: true
         paths:
-          - /studio
-        protocols:
-          - http
-          - https
+          - /
     plugins:
       - name: cors
-        config:
-          origins:
-            - "*"
-          methods:
-            - GET
-            - POST
-            - PUT
-            - PATCH
-            - DELETE
-            - OPTIONS
-          headers:
-            - Accept
-            - Authorization
-            - Content-Type
-          max_age: 3600
-          credentials: true
       - name: basic-auth
         config:
           hide_credentials: true
-
-  ## Default root - returns API info (no auth required for discovery)
-  - name: api-default
-    url: ${POSTGREST_URL}
-    routes:
-      - name: api-default-route
-        strip_path: false
-        paths:
-          - /
-        protocols:
-          - http
-          - https
-    plugins:
-      - name: cors
-        config:
-          origins:
-            - "*"
-          methods:
-            - GET
-            - POST
-            - PUT
-            - PATCH
-            - DELETE
-            - OPTIONS
-          headers:
-            - Accept
-            - Authorization
-            - Content-Type
-            - apikey
-          max_age: 3600
-          credentials: true
-      - name: key-auth
-        config:
-          key_names:
-            - apikey
-          key_in_query: true
-          key_in_header: true
-          hide_credentials: false
-      - name: acl
-        config:
-          hide_groups_header: true
-          allow:
-            - admin
-            - anon
