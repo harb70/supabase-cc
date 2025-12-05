@@ -10,7 +10,7 @@ output "public_url" {
 
 output "internal_url" {
   description = "Internal URL for service discovery"
-  value       = "http://${replace(clevercloud_docker.realtime.id, "_", "-")}.cleverapps.io:8080"
+  value       = "https://${replace(clevercloud_docker.realtime.id, "_", "-")}.cleverapps.io"
 }
 
 output "websocket_url" {

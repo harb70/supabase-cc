@@ -10,5 +10,5 @@ output "domain" {
 
 output "internal_url" {
   description = "Internal URL for pg-meta"
-  value       = "http://${replace(clevercloud_docker.pg_meta.id, "_", "-")}.cleverapps.io"
+  value       = "https://${replace(clevercloud_docker.pg_meta.id, "_", "-")}.cleverapps.io"
 }

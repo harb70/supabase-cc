@@ -15,5 +15,5 @@ output "admin_url" {
 
 output "internal_url" {
   description = "Internal URL for service discovery"
-  value       = "http://${replace(clevercloud_docker.kong.id, "_", "-")}.cleverapps.io:8080"
+  value       = "https://${replace(clevercloud_docker.kong.id, "_", "-")}.cleverapps.io"
 }
