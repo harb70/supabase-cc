@@ -46,7 +46,8 @@ resource "clevercloud_docker" "studio" {
     DEFAULT_PROJECT_NAME       = "Default Project"
 
     # Clever Cloud Docker configuration
-    CC_DOCKER_EXPOSED_HTTP_PORT = "3000"
+    # Studio uses PORT env var (set by Clever Cloud to 8080)
+    CC_DOCKER_EXPOSED_HTTP_PORT = "8080"
     CC_HEALTH_CHECK_PATH        = "/api/platform/profile"
   }
 
