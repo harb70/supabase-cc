@@ -163,3 +163,30 @@ module "kong" {
     module.storage
   ]
 }
+
+module "studio" {
+  count  = var.enable_studio ? 1 : 0
+  source = "./modules/studio"
+
+  organisation              = var.organisation
+  environment               = var.environment
+  region                    = var.region
+  flavor                    = "XS"
+  supabase_url              = var.api_external_url
+  supabase_anon_key         = var.anon_key
+  supabase_service_role_key = var.service_role_key
+  database_url              = module.postgresql.connection_string
+  gotrue_url                = module.gotrue.internal_url
+  postgrest_url             = module.postgrest.internal_url
+  realtime_url              = module.realtime.internal_url
+  storage_url               = var.enable_storage ? module.storage[0].internal_url : ""
+  git_repository            = local.git_repository_auth
+
+  depends_on = [
+    module.kong,
+    module.gotrue,
+    module.postgrest,
+    module.realtime,
+    module.storage
+  ]
+}

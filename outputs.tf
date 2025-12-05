@@ -80,6 +80,17 @@ output "internal_urls" {
     realtime  = module.realtime.internal_url
     supavisor = module.supavisor.internal_url
     storage   = var.enable_storage ? module.storage[0].internal_url : null
+    studio    = var.enable_studio ? module.studio[0].internal_url : null
   }
   sensitive = true
+}
+
+output "studio_url" {
+  description = "Supabase Studio dashboard URL"
+  value       = var.enable_studio ? module.studio[0].internal_url : null
+}
+
+output "studio_app_id" {
+  description = "Studio application ID on Clever Cloud"
+  value       = var.enable_studio ? module.studio[0].app_id : null
 }
