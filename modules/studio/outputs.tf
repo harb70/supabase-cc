@@ -5,10 +5,10 @@ output "app_id" {
 
 output "domain" {
   description = "Default domain"
-  value       = "${clevercloud_docker.studio.id}.cleverapps.io"
+  value       = "${replace(clevercloud_docker.studio.id, "_", "-")}.cleverapps.io"
 }
 
 output "internal_url" {
   description = "Internal URL for Studio"
-  value       = "https://${clevercloud_docker.studio.id}.cleverapps.io"
+  value       = "https://${replace(clevercloud_docker.studio.id, "_", "-")}.cleverapps.io"
 }

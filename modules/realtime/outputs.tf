@@ -5,15 +5,15 @@ output "app_id" {
 
 output "public_url" {
   description = "Public Realtime URL"
-  value       = "https://${clevercloud_docker.realtime.id}.cleverapps.io"
+  value       = "https://${replace(clevercloud_docker.realtime.id, "_", "-")}.cleverapps.io"
 }
 
 output "internal_url" {
   description = "Internal URL for service discovery"
-  value       = "http://${clevercloud_docker.realtime.id}.cleverapps.io:8080"
+  value       = "http://${replace(clevercloud_docker.realtime.id, "_", "-")}.cleverapps.io:8080"
 }
 
 output "websocket_url" {
   description = "WebSocket URL"
-  value       = "wss://${clevercloud_docker.realtime.id}.cleverapps.io/socket"
+  value       = "wss://${replace(clevercloud_docker.realtime.id, "_", "-")}.cleverapps.io/socket"
 }

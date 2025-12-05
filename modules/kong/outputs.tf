@@ -5,15 +5,15 @@ output "app_id" {
 
 output "public_url" {
   description = "Public Kong URL"
-  value       = "https://${clevercloud_docker.kong.id}.cleverapps.io"
+  value       = "https://${replace(clevercloud_docker.kong.id, "_", "-")}.cleverapps.io"
 }
 
 output "admin_url" {
   description = "Kong admin URL (internal)"
-  value       = "http://${clevercloud_docker.kong.id}.cleverapps.io:8001"
+  value       = "http://${replace(clevercloud_docker.kong.id, "_", "-")}.cleverapps.io:8001"
 }
 
 output "internal_url" {
   description = "Internal URL for service discovery"
-  value       = "http://${clevercloud_docker.kong.id}.cleverapps.io:8080"
+  value       = "http://${replace(clevercloud_docker.kong.id, "_", "-")}.cleverapps.io:8080"
 }

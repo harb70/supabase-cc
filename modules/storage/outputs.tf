@@ -5,10 +5,10 @@ output "app_id" {
 
 output "public_url" {
   description = "Public Storage URL"
-  value       = "https://${clevercloud_docker.storage.id}.cleverapps.io"
+  value       = "https://${replace(clevercloud_docker.storage.id, "_", "-")}.cleverapps.io"
 }
 
 output "internal_url" {
   description = "Internal URL for service discovery"
-  value       = "http://${clevercloud_docker.storage.id}.cleverapps.io:8080"
+  value       = "http://${replace(clevercloud_docker.storage.id, "_", "-")}.cleverapps.io:8080"
 }
