@@ -297,19 +297,23 @@ docker_registry_password = "password"
 
 ## Coût Estimé
 
-| Service | Flavor | Coût/mois |
-|---------|--------|-----------|
-| PostgreSQL Addon | Small Space | ~15€ |
-| Kong | XS | ~7€ |
-| GoTrue | XS | ~7€ |
-| PostgREST | XS | ~7€ |
-| Realtime | S | ~14€ |
-| Supavisor | XS | ~7€ |
-| Storage | XS | ~7€ |
-| Studio | XS | ~7€ |
-| pg-meta | XS | ~7€ |
-| Cellar | S | ~5€ |
-| **Total** | | **~85€/mois** |
+> **Note** : Les prix sont indicatifs et peuvent varier. Consultez le [calculateur Clever Cloud](https://www.clever.cloud/pricing/) pour les tarifs actuels.
+
+| Service | Flavor | RAM | Coût/mois |
+|---------|--------|-----|-----------|
+| PostgreSQL Addon | Small Space | 1 GB | ~15€ |
+| Kong | XS | 1 GB | ~16€ |
+| GoTrue | XS | 1 GB | ~16€ |
+| PostgREST | XS | 1 GB | ~16€ |
+| Realtime | S | 2 GB | ~27€ |
+| Supavisor | XS | 1 GB | ~16€ |
+| Storage | XS | 1 GB | ~16€ |
+| Studio | XS | 1 GB | ~16€ |
+| pg-meta | XS | 1 GB | ~16€ |
+| Cellar (S3) | - | 100 GB | ~5€ |
+| **Total** | | | **~160€/mois** |
+
+*Tarifs basés sur XS (1 vCPU, 1 GB RAM) ≈ 16€/mois et S (2 vCPU, 2 GB RAM) ≈ 27€/mois*
 
 ## Maintenance
 
