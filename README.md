@@ -181,7 +181,7 @@ cp terraform.tfvars.example terraform.tfvars
 # Éditer terraform.tfvars avec vos valeurs
 ```
 
-### 4. Déployer
+### 4. Déployer l'infrastructure
 
 ```bash
 tofu init
@@ -189,7 +189,42 @@ tofu plan
 tofu apply
 ```
 
-### 5. Vérifier le déploiement
+### 5. Initialiser la base de données
+
+Après le déploiement de l'infrastructure, exécuter les scripts SQL d'initialisation dans l'ordre :
+
+```bash
+# Récupérer les infos de connexion
+DB_HOST=$(tofu output -raw postgres_host)
+DB_PORT=$(tofu output -raw postgres_port)
+DB_NAME=$(tofu output -raw postgres_database)
+DB_USER=$(tofu output -raw postgres_user)
+DB_PASS=$(tofu output -raw postgres_password)
+
+# Exécuter les scripts dans l'ordre
+for script in 00-pre-setup.sql 00-initial-schema.sql 01-auth-schema.sql \
+              02-storage-schema.sql 03-post-setup.sql 04-mfa-types.sql \
+              05-realtime-schema.sql 06-graphql-setup.sql; do
+  echo "Executing $script..."
+  PGPASSWORD=$DB_PASS psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME \
+    -f scripts/$script
+done
+```
+
+**Scripts SQL (ordre d'exécution) :**
+
+| Script | Description |
+|--------|-------------|
+| `00-pre-setup.sql` | Configuration préalable (extensions, rôles de base) |
+| `00-initial-schema.sql` | Schéma initial Supabase |
+| `01-auth-schema.sql` | Schéma auth (GoTrue) |
+| `02-storage-schema.sql` | Schéma storage |
+| `03-post-setup.sql` | Configuration post-installation |
+| `04-mfa-types.sql` | Types MFA pour authentification |
+| `05-realtime-schema.sql` | Schéma realtime |
+| `06-graphql-setup.sql` | Configuration GraphQL (graphql_public) |
+
+### 6. Vérifier le déploiement
 
 ```bash
 ./scripts/smoke-test.sh $(tofu output -raw supabase_url) $(tofu output -raw supabase_anon_key)
@@ -370,9 +405,11 @@ curl -X GET "https://<kong-url>/rest/v1/users" \
 
 **Routes disponibles** :
 - `/rest/v1/*` - API REST (PostgREST)
+- `/graphql/v1` - API GraphQL (via PostgREST + pg_graphql)
 - `/auth/v1/*` - Authentification (GoTrue)
 - `/realtime/v1/*` - WebSocket
 - `/storage/v1/*` - Fichiers (Storage gère sa propre auth)
+- `/functions/v1/*` - Edge Functions (Deno)
 - `/pg/*` - Metadata DB (admin uniquement)
 
 ## Ressources

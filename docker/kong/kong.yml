@@ -105,6 +105,31 @@ services:
             - admin
             - anon
 
+  ## GraphQL routes (via PostgREST + graphql_public schema)
+  - name: graphql-v1
+    url: ${POSTGREST_URL}/rpc/graphql
+    routes:
+      - name: graphql-v1-all
+        strip_path: true
+        paths:
+          - /graphql/v1
+    plugins:
+      - name: cors
+      - name: key-auth
+        config:
+          hide_credentials: false
+      - name: acl
+        config:
+          hide_groups_header: true
+          allow:
+            - admin
+            - anon
+      - name: request-transformer
+        config:
+          add:
+            headers:
+              - "Content-Profile: graphql_public"
+
   ## Secure Realtime routes
   - name: realtime-v1-ws
     url: ${REALTIME_URL}/socket
