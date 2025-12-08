@@ -80,6 +80,7 @@ output "internal_urls" {
     realtime  = module.realtime.internal_url
     supavisor = module.supavisor.internal_url
     storage   = var.enable_storage ? module.storage[0].internal_url : null
+    functions = var.enable_functions ? module.edge_functions[0].internal_url : null
     pg_meta   = var.enable_studio ? module.pg_meta[0].internal_url : null
     studio    = var.enable_studio ? module.studio[0].internal_url : null
   }
@@ -99,4 +100,14 @@ output "studio_url" {
 output "studio_app_id" {
   description = "Studio application ID on Clever Cloud"
   value       = var.enable_studio ? module.studio[0].app_id : null
+}
+
+output "functions_app_id" {
+  description = "Edge Functions application ID on Clever Cloud"
+  value       = var.enable_functions ? module.edge_functions[0].app_id : null
+}
+
+output "functions_url" {
+  description = "Edge Functions URL"
+  value       = var.enable_functions ? module.edge_functions[0].public_url : null
 }

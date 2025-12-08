@@ -6,6 +6,7 @@ echo "GOTRUE_URL: ${GOTRUE_URL:-NOT SET}"
 echo "POSTGREST_URL: ${POSTGREST_URL:-NOT SET}"
 echo "REALTIME_URL: ${REALTIME_URL:-NOT SET}"
 echo "STORAGE_URL: ${STORAGE_URL:-NOT SET}"
+echo "FUNCTIONS_URL: ${FUNCTIONS_URL:-NOT SET}"
 
 # Substitute environment variables in kong.yml template
 echo "Generating kong.yml from template..."

@@ -45,7 +45,7 @@ REQUIRED_ROLES=(
 REQUIRED_SCHEMAS=(
     "auth"
     "storage"
-    "realtime"
+    "_realtime"
     "extensions"
 )
 
@@ -67,10 +67,10 @@ if [ "$1" = "--fix" ]; then
 fi
 
 log_ok() { echo -e "  ${GREEN}✓${NC} $1"; }
-log_error() { echo -e "  ${RED}✗${NC} $1"; ((ERRORS++)); }
-log_warn() { echo -e "  ${YELLOW}⚠${NC} $1"; ((WARNINGS++)); }
+log_error() { echo -e "  ${RED}✗${NC} $1"; ERRORS=$((ERRORS + 1)); }
+log_warn() { echo -e "  ${YELLOW}⚠${NC} $1"; WARNINGS=$((WARNINGS + 1)); }
 log_info() { echo -e "  ${BLUE}ℹ${NC} $1"; }
-log_fix() { echo -e "  ${GREEN}⚡${NC} $1 (fixed)"; ((FIXES++)); }
+log_fix() { echo -e "  ${GREEN}⚡${NC} $1 (fixed)"; FIXES=$((FIXES + 1)); }
 
 section() {
     echo ""

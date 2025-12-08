@@ -36,6 +36,7 @@ resource "clevercloud_docker" "kong" {
     POSTGREST_URL                = var.postgrest_url
     REALTIME_URL                 = var.realtime_url
     STORAGE_URL                  = var.enable_storage ? var.storage_url : "http://localhost:5000"
+    FUNCTIONS_URL                = var.enable_functions ? var.functions_url : "http://localhost:9000"
     PG_META_URL                  = var.enable_studio ? var.pg_meta_url : "http://localhost:8080"
     STUDIO_URL                   = var.enable_studio ? var.studio_url : "http://localhost:3000"
     DASHBOARD_USERNAME           = var.studio_username

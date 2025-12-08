@@ -64,6 +64,18 @@ variable "enable_storage" {
   default     = true
 }
 
+variable "enable_functions" {
+  description = "Enable edge functions routing"
+  type        = bool
+  default     = false
+}
+
+variable "functions_url" {
+  description = "Edge Functions internal URL"
+  type        = string
+  default     = ""
+}
+
 variable "enable_studio" {
   description = "Enable studio routing with basic auth"
   type        = bool

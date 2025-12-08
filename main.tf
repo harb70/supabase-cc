@@ -189,6 +189,25 @@ module "studio" {
   ]
 }
 
+module "edge_functions" {
+  count  = var.enable_functions ? 1 : 0
+  source = "./modules/edge-functions"
+
+  organisation     = var.organisation
+  environment      = var.environment
+  region           = var.region
+  flavor           = var.flavors.functions
+  jwt_secret       = local.jwt_secret
+  verify_jwt       = true
+  supabase_url     = var.api_external_url
+  anon_key         = var.anon_key
+  service_role_key = var.service_role_key
+  database_url     = module.postgresql.connection_string
+  git_repository   = local.git_repository_auth
+
+  depends_on = [module.postgresql]
+}
+
 module "kong" {
   source = "./modules/kong"
 
@@ -204,6 +223,8 @@ module "kong" {
   realtime_url       = module.realtime.internal_url
   storage_url        = var.enable_storage ? module.storage[0].internal_url : ""
   enable_storage     = var.enable_storage
+  enable_functions   = var.enable_functions
+  functions_url      = var.enable_functions ? module.edge_functions[0].internal_url : ""
   enable_studio      = var.enable_studio
   studio_url         = var.enable_studio ? module.studio[0].internal_url : ""
   pg_meta_url        = var.enable_studio ? module.pg_meta[0].internal_url : ""
@@ -216,6 +237,7 @@ module "kong" {
     module.postgrest,
     module.realtime,
     module.storage,
+    module.edge_functions,
     module.pg_meta,
     module.studio
   ]

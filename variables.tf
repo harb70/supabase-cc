@@ -112,6 +112,12 @@ variable "enable_studio" {
   default     = false
 }
 
+variable "enable_functions" {
+  description = "Enable Supabase Edge Functions"
+  type        = bool
+  default     = false
+}
+
 variable "dashboard_username" {
   description = "Username for Studio dashboard Basic Auth"
   type        = string
@@ -152,6 +158,7 @@ variable "flavors" {
     realtime  = string
     supavisor = string
     storage   = string
+    functions = string
   })
   default = {
     kong      = "XS"
@@ -160,6 +167,7 @@ variable "flavors" {
     realtime  = "S"
     supavisor = "XS"
     storage   = "XS"
+    functions = "XS"
   }
 }
 
