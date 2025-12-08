@@ -4,7 +4,8 @@ FROM supabase/edge-runtime:v1.69.25
 RUN mkdir -p /home/deno/functions
 
 # Copy main entry point and example functions
-COPY functions/ /home/deno/functions/
+# Path is relative to repo root (Clever Cloud context)
+COPY docker/edge-functions/functions/ /home/deno/functions/
 
 # Set working directory
 WORKDIR /home/deno
