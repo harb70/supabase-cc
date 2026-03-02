@@ -10,8 +10,8 @@ set -e
 # Configuration - Update these values for your environment
 DB_HOST="${DB_HOST:-bnbjiakg2xtjufhjdkw3-postgresql.services.clever-cloud.com}"
 DB_PORT="${DB_PORT:-7303}"
-DB_NAME="${DB_NAME:-bnbjiakg2xtjufhjdkw3}"
-DB_USER="${DB_USER:-u9bjut5fwuivtmrvddtn}"
+DB_NAME="${DB_NAME:-xxxxxxx}"
+DB_USER="${DB_USER:-xxxxxxxx}"
 DB_PASS="${DB_PASS:-}"
 
 # Required extensions for Supabase
